@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Mening so'zlarim{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-11">
+        <div class="card">
+            <div class="card-body p-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>📚 Mening so'zlarim</h2>
+                    <div>
+                        <a href="{% url 'leaderboard' %}" class="btn btn-warning me-2">
+                            🏆 Reyting
+                        </a>
+                        <a href="{% url 'add_words' %}" class="btn btn-success me-2">
+                            ➕ So'z qo'shish
+                        </a>
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                            🏠 Dashboard
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Statistika -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body text-center">
+                                <h4>{{ total_words }}</h4>
+                                <small>Jami</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white">
+                            <div class="card-body text-center">
+                                <h4>{{ mastered_words }}</h4>
+                                <small>O'zlashtirilgan (80%+)</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-warning text-white">
+                            <div class="card-body text-center">
+                                <h4>{{ learning_words }}</h4>
+                                <small>O'rganilmoqda</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-info text-white">
+                            <div class="card-body text-center">
+                                <h4>{{ new_words }}</h4>
+                                <small>Yangi</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- So'zlar jadvali -->
+                {% if words %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>№</th>
+                                <th>Inglizcha</th>
+                                <th>O'zbekcha</th>
+                                <th>Mastery</th>
+                                <th>Test qilingan</th>
+                                <th>To'g'ri javoblar</th>
+                                <th>Qo'shilgan sana</th>
+                                <th>Harakatlar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for word in words %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td><strong>{{ word.english_word }}</strong></td>
+                                <td>{{ word.uzbek_translation }}</td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar 
+                                            {% if word.mastery_level >= 80 %}bg-success
+                                            {% elif word.mastery_level >= 50 %}bg-warning
+                                            {% else %}bg-danger{% endif %}" 
+                                            role="progressbar" 
+                                            style="width: {{ word.mastery_level }}%">
+                                            {{ word.mastery_level }}%
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ word.times_tested }}</td>
+                                <td>{{ word.times_correct }}</td>
+                                <td>{{ word.date_added|date:"d.m.Y" }}</td>
+                                <td>
+                                    <a href="{% url 'delete_word' word.id %}" 
+                                       class="btn btn-sm btn-danger"
+                                       onclick="return confirm('Rostdan ham o\'chirmoqchimisiz?')">
+                                        🗑️
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-warning text-center">
+                    <h4>Hali so'zlar yo'q 😔</h4>
+                    <p>
+                        <a href="{% url 'add_words' %}" class="btn btn-success">
+                            Birinchi so'zlarni qo'shing!
+                        </a>
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

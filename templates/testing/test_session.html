@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}Test{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body p-5">
+                <!-- Header -->
+                <div class="text-center mb-4">
+                    <h2>📝 Kunlik Test</h2>
+                    <p class="text-muted">
+                        Jami {{ test_session.total_questions }} ta savol
+                    </p>
+                </div>
+
+                <!-- Progress bar -->
+                <div class="mb-4">
+                    <div class="progress" style="height: 30px;">
+                        <div class="progress-bar bg-info" role="progressbar" style="width: 0%" id="progressBar">
+                            <span id="progressText">0 / {{ test_session.total_questions }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <form method="post" id="testForm">
+                    {% csrf_token %}
+                    
+                    {% for question in questions %}
+                    <div class="card mb-4 question-card" data-question="{{ forloop.counter }}">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                Savol {{ forloop.counter }} / {{ test_session.total_questions }}
+                                <span class="badge bg-light text-dark float-end">
+                                    {% if question.question_type == 'en_to_uz' %}
+                                        🇬🇧 → 🇺🇿
+                                    {% else %}
+                                        🇺🇿 → 🇬🇧
+                                    {% endif %}
+                                </span>
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label fs-4">
+                                    <strong>"{{ question.question_text }}"</strong> 
+                                    {% if question.question_type == 'en_to_uz' %}
+                                        so'zining o'zbekcha tarjimasini yozing:
+                                    {% else %}
+                                        so'zining inglizcha tarjimasini yozing:
+                                    {% endif %}
+                                </label>
+                                <input 
+                                    type="text" 
+                                    name="question_{{ question.id }}" 
+                                    class="form-control form-control-lg answer-input" 
+                                    placeholder="Javobingizni kiriting..."
+                                    required
+                                    autocomplete="off"
+                                >
+                            </div>
+                            
+                            <div class="text-muted">
+                                <small>
+                                    💡 Maslahat: Kichik-katta harf farq qilmaydi
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <!-- Submit button -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg" id="submitBtn">
+                            ✅ Testni yakunlash
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Warning -->
+                <div class="alert alert-warning mt-3">
+                    <strong>⚠️ Diqqat:</strong> Testni yakunlagandan keyin javoblarni o'zgartira olmaysiz!
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Progress tracking
+document.addEventListener('DOMContentLoaded', function() {
+    const inputs = document.querySelectorAll('.answer-input');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const totalQuestions = {{ test_session.total_questions }};
+    
+    function updateProgress() {
+        let answered = 0;
+        inputs.forEach(input => {
+            if (input.value.trim() !== '') {
+                answered++;
+            }
+        });
+        
+        const percentage = (answered / totalQuestions) * 100;
+        progressBar.style.width = percentage + '%';
+        progressText.textContent = answered + ' / ' + totalQuestions;
+        
+        // Color change
+        if (percentage === 100) {
+            progressBar.classList.remove('bg-info');
+            progressBar.classList.add('bg-success');
+        } else {
+            progressBar.classList.remove('bg-success');
+            progressBar.classList.add('bg-info');
+        }
+    }
+    
+    inputs.forEach(input => {
+        input.addEventListener('input', updateProgress);
+    });
+    
+    // Form submission confirmation
+    const form = document.getElementById('testForm');
+    form.addEventListener('submit', function(e) {
+        let answered = 0;
+        inputs.forEach(input => {
+            if (input.value.trim() !== '') {
+                answered++;
+            }
+        });
+        
+        if (answered < totalQuestions) {
+            if (!confirm(`Siz ${totalQuestions - answered} ta savolga javob bermadingiz. Davom etasizmi?`)) {
+                e.preventDefault();
+            }
+        }
+    });
+    
+    // Auto-focus first input
+    if (inputs.length > 0) {
+        inputs[0].focus();
+    }
+});
+</script>
+
+<style>
+.question-card {
+    transition: transform 0.2s;
+}
+
+.question-card:hover {
+    transform: translateX(5px);
+}
+
+.answer-input:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+</style>
+{% endblock %}

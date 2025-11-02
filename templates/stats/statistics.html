@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+{% load stats_filter %}
+{% block title %}Statistika{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body p-4">
+                    <!-- Header -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>📊 Statistika</h2>
+                        <div>
+                            <a href="{% url 'leaderboard' %}" class="btn btn-warning me-2">
+                                🏆 Reyting
+                            </a>
+                            <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                                🏠 Dashboard
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Oy navigation -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <a href="?year={{ prev_month.year }}&month={{ prev_month.month }}" class="btn btn-outline-primary">
+                            ← {{ prev_month|date:"F Y" }}
+                        </a>
+                        <h3>{{ month_name }} {{ year }}</h3>
+                        <a href="?year={{ next_month.year }}&month={{ next_month.month }}" class="btn btn-outline-primary">
+                            {{ next_month|date:"F Y" }} →
+                        </a>
+                    </div>
+
+                    <!-- Oylik statistika kartochkalari -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body text-center">
+                                    <h3>{{ month_stats.total_words }}</h3>
+                                    <small>Jami so'zlar</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body text-center">
+                                    <h3>{{ month_stats.total_tests }}</h3>
+                                    <small>Topshirilgan testlar</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body text-center">
+                                    <h3>{{ month_stats.avg_test_score|floatformat:1 }}%</h3>
+                                    <small>O'rtacha test balli</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body text-center">
+                                    <h3>{{ month_stats.total_points }}</h3>
+                                    <small>Olingan ballar</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Qo'shimcha statistika -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="alert alert-info">
+                                <strong>📅 Faol kunlar:</strong> {{ month_stats.active_days }} kun<br>
+                                <strong>🔥 Eng faol kun:</strong> 
+                                {% if month_stats.most_active_day %}
+                                    {{ month_stats.most_active_day|date:"d F" }} 
+                                    ({{ month_stats.most_active_words }} ta so'z)
+                                {% else %}
+                                    Ma'lumot yo'q
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="alert alert-success">
+                                <strong>✅ O'zlashtirilgan:</strong> {{ mastery_stats.mastered }} ta so'z (80%+)<br>
+                                <strong>📚 O'rganilmoqda:</strong> {{ mastery_stats.learning }} ta so'z (30-80%)<br>
+                                <strong>🆕 Yangi:</strong> {{ mastery_stats.beginner }} ta so'z (0-30%)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grafiklar -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <h4>Kunlik so'zlar va test natijalari</h4>
+                            <canvas id="mainChart" height="80"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h4>Haftaning kunlari</h4>
+                            <canvas id="weekdayChart"></canvas>
+                        </div>
+                        <div class="col-md-6">
+                            <h4>Mastery darajasi</h4>
+                            <canvas id="masteryChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Haftalik jadval -->
+                    <h4 class="mt-4 mb-3">Haftaning qaysi kunlari aktiv?</h4>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Kun</th>
+                                    <th>Jami so'zlar</th>
+                                    <th>Faol kunlar</th>
+                                    <th>O'rtacha</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for day, stats in weekday_stats.items %}
+                                <tr>
+                                    <td><strong>{{ day }}</strong></td>
+                                    <td>{{ stats.total_words }}</td>
+                                    <td>{{ stats.count }}</td>
+                                    <td>
+                                        {% if stats.count > 0 %}
+                                            {{ stats.total_words|div:stats.count|floatformat:1 }}
+                                        {% else %}
+                                            0
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+// Kunlik grafik
+const mainCtx = document.getElementById('mainChart').getContext('2d');
+const mainChart = new Chart(mainCtx, {
+    type: 'line',
+    data: {
+        labels: {{ chart_labels|safe }},
+        datasets: [
+            {
+                label: 'So\'zlar soni',
+                data: {{ chart_words|safe }},
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                yAxisID: 'y',
+            },
+            {
+                label: 'Test balli (%)',
+                data: {{ chart_scores|safe }},
+                borderColor: 'rgb(255, 99, 132)',
+                backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                yAxisID: 'y1',
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        interaction: {
+            mode: 'index',
+            intersect: false,
+        },
+        scales: {
+            y: {
+                type: 'linear',
+                display: true,
+                position: 'left',
+                title: {
+                    display: true,
+                    text: 'So\'zlar soni'
+                }
+            },
+            y1: {
+                type: 'linear',
+                display: true,
+                position: 'right',
+                title: {
+                    display: true,
+                    text: 'Test balli (%)'
+                },
+                grid: {
+                    drawOnChartArea: false,
+                },
+            }
+        }
+    }
+});
+
+// Haftaning kunlari grafigi
+const weekdayCtx = document.getElementById('weekdayChart').getContext('2d');
+const weekdayChart = new Chart(weekdayCtx, {
+    type: 'bar',
+    data: {
+        labels: [{% for day in weekday_stats.keys %}'{{ day }}',{% endfor %}],
+        datasets: [{
+            label: 'Jami so\'zlar',
+            data: [{% for stats in weekday_stats.values %}{{ stats.total_words }},{% endfor %}],
+            backgroundColor: 'rgba(54, 162, 235, 0.5)',
+            borderColor: 'rgba(54, 162, 235, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Mastery grafigi (Pie chart)
+const masteryCtx = document.getElementById('masteryChart').getContext('2d');
+const masteryChart = new Chart(masteryCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['O\'zlashtirilgan (80%+)', 'O\'rganilmoqda (30-80%)', 'Yangi (0-30%)'],
+        datasets: [{
+            data: [
+                {{ mastery_stats.mastered }},
+                {{ mastery_stats.learning }},
+                {{ mastery_stats.beginner }}
+            ],
+            backgroundColor: [
+                'rgba(75, 192, 192, 0.5)',
+                'rgba(255, 206, 86, 0.5)',
+                'rgba(255, 99, 132, 0.5)'
+            ],
+            borderColor: [
+                'rgba(75, 192, 192, 1)',
+                'rgba(255, 206, 86, 1)',
+                'rgba(255, 99, 132, 1)'
+            ],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+            }
+        }
+    }
+});
+</script>
+
+<style>
+body {
+    background: #f5f5f5 !important;
+}
+</style>
+{% endblock %}

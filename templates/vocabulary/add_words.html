@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}So'z qo'shish{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-body p-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>📝 So'z qo'shish</h2>
+                    <div>
+                        <a href="{% url 'word_list' %}" class="btn btn-info me-2">
+                            📚 Mening so'zlarim
+                        </a>
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                            🏠 Dashboard
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Statistika -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body text-center">
+                                <h3>{{ total_words }}</h3>
+                                <small>Jami so'zlar</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-success text-white">
+                            <div class="card-body text-center">
+                                <h3>{{ daily_progress.words_added_count }}</h3>
+                                <small>Bugun qo'shilgan</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-warning text-white">
+                            <div class="card-body text-center">
+                                <h3>{{ user.total_points }}</h3>
+                                <small>Umumiy ballar</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="alert alert-info">
+                        <strong>📌 Qo'llanma:</strong><br>
+                        • Har bir qatorda bitta so'z kiriting<br>
+                        • Format: <code>inglizcha - o'zbekcha</code><br>
+                        • Masalan: <code>apple - olma</code><br>
+                        • Bo'sh qatorlar avtomatik o'tkazib yuboriladi
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.words_text }}
+                    </div>
+                    
+                    {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <strong>Xatoliklar:</strong><br>
+                            {{ form.errors.words_text }}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            ✅ So'zlarni qo'shish
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block title %}Reyting{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body p-4">
+                    <!-- Header -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>🏆 Reyting</h2>
+                        <div>
+                            <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                                🏠 Dashboard
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Oy navigation -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <a href="?year={{ prev_month.year }}&month={{ prev_month.month }}" class="btn btn-outline-primary">
+                            ← {{ prev_month|date:"F Y" }}
+                        </a>
+                        <h3>{{ month_name }} {{ year }}</h3>
+                        <a href="?year={{ next_month.year }}&month={{ next_month.month }}" class="btn btn-outline-primary">
+                            {{ next_month|date:"F Y" }} →
+                        </a>
+                    </div>
+
+                    <!-- Foydalanuvchining o'rni -->
+                    {% if user_rank %}
+                    <div class="alert alert-info text-center mb-4">
+                        <h4>📍 Sizning o'rningiz</h4>
+                        <p class="mb-0">
+                            <strong>{{ user_rank.rank }}-o'rin</strong> 
+                            ({{ user_rank.total_points }} ball, {{ user_rank.total_words }} so'z, 
+                            {{ user_rank.average_test_score|floatformat:1 }}% test)
+                        </p>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning text-center mb-4">
+                        <p class="mb-0">Siz bu oyda hali faol emassiz. So'z qo'shing va reytingga kiring!</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Reyting jadvali -->
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th width="80">O'rin</th>
+                                    <th>Foydalanuvchi</th>
+                                    <th>Jami so'zlar</th>
+                                    <th>O'rtacha test balli</th>
+                                    <th>Umumiy ballar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for entry in leaderboard %}
+                                <tr class="{% if entry.user == user %}table-success fw-bold{% endif %}">
+                                    <td class="text-center">
+                                        {% if entry.rank == 1 %}
+                                            <span class="badge bg-warning text-dark fs-5">🥇 1</span>
+                                        {% elif entry.rank == 2 %}
+                                            <span class="badge bg-secondary fs-5">🥈 2</span>
+                                        {% elif entry.rank == 3 %}
+                                            <span class="badge bg-warning text-dark fs-5">🥉 3</span>
+                                        {% else %}
+                                            <span class="badge bg-light text-dark">{{ entry.rank }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if entry.user == user %}
+                                            <strong>👤 {{ entry.user.username }}</strong> 
+                                            <span class="badge bg-success">Siz</span>
+                                        {% else %}
+                                            {{ entry.user.username }}
+                                        {% endif %}
+                                        {% if entry.user.first_name %}
+                                            <br><small class="text-muted">{{ entry.user.first_name }} {{ entry.user.last_name }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong>{{ entry.total_words }}</strong> ta so'z
+                                    </td>
+                                    <td>
+                                        <div class="progress" style="height: 25px;">
+                                            <div class="progress-bar 
+                                                {% if entry.average_test_score >= 90 %}bg-success
+                                                {% elif entry.average_test_score >= 70 %}bg-warning
+                                                {% else %}bg-danger{% endif %}" 
+                                                role="progressbar" 
+                                                style="width: {{ entry.average_test_score }}%">
+                                                {{ entry.average_test_score|floatformat:1 }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary fs-6">
+                                            {{ entry.total_points }} ball
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">
+                                        <h5>Bu oyda hali hech kim faol emas 😔</h5>
+                                        <p>Birinchi bo'lib so'z qo'shing va reytingda birinchi o'rinni egallang!</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Ball formulasi tushuntirish -->
+                    <div class="alert alert-light mt-4">
+                        <h5>📐 Ball hisoblash formulasi:</h5>
+                        <ul class="mb-0">
+                            <li><strong>Har bir so'z:</strong> +1 ball</li>
+                            <li><strong>O'rtacha test balli:</strong> × 10 ball</li>
+                            <li><strong>100% test natijasi:</strong> +50 bonus ball (har bir uchun)</li>
+                        </ul>
+                        <p class="mt-2 mb-0">
+                            <strong>Misol:</strong> 50 ta so'z + 85% o'rtacha test = (50 × 1) + (85 × 10) = 900 ball
+                        </p>
+                    </div>
+
+                    <!-- Motivatsiya -->
+                    {% if user_rank and user_rank.rank > 1 %}
+                    <div class="alert alert-warning text-center mt-3">
+                        <strong>💪 Davom eting!</strong> 
+                        {% if user_rank.rank <= 10 %}
+                            Siz TOP-10 da! Birinchi o'ringa yaqinsiz!
+                        {% elif user_rank.rank <= 20 %}
+                            Ko'proq so'z qo'shing va TOP-10 ga kiring!
+                        {% else %}
+                            Har kuni mashq qiling va yuqorilarga ko'tariling!
+                        {% endif %}
+                    </div>
+                    {% elif user_rank and user_rank.rank == 1 %}
+                    <div class="alert alert-success text-center mt-3">
+                        <h4>👑 Tabriklaymiz! Siz liderligni qo'lga kiritdingiz!</h4>
+                        <p class="mb-0">O'rningizni saqlab qolish uchun davom eting!</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+body {
+    background: #f5f5f5 !important;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(0, 123, 255, 0.1);
+}
+
+.table-success {
+    background-color: rgba(25, 135, 84, 0.15) !important;
+}
+
+.badge {
+    padding: 0.5em 0.75em;
+}
+</style>
+{% endblock %}

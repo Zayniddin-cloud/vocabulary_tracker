@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body p-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>🎯 Dashboard</h2>
+                    <a href="{% url 'logout' %}" class="btn btn-danger">Chiqish</a>
+                </div>
+                
+                <div class="alert alert-info">
+                    <h4>Xush kelibsiz, {{ user.first_name }} {{ user.last_name }}! 👋</h4>
+                    <p class="mb-0">
+                        <strong>Username:</strong> {{ user.username }}<br>
+                        <strong>Email:</strong> {{ user.email }}<br>
+                        <strong>Jami ballar:</strong> {{ user.total_points }}<br>
+                        <strong>Hozirgi streak:</strong> {{ user.current_streak }} kun
+                    </p>
+                </div>
+                
+                <!-- YANGI: Test notification -->
+                {% if should_test %}
+                <div class="alert alert-warning">
+                    <h5>⚠️ Bugun uchun testingiz tayyor!</h5>
+                    <p class="mb-2">Test topshirganingizdan keyin so'z qo'sha olasiz.</p>
+                    <a href="{% url 'test_check' %}" class="btn btn-warning">
+                        📝 Testni boshlash
+                    </a>
+                </div>
+                {% endif %}
+
+                <div class="row text-center mt-4">
+                    <div class="col-md-4">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body">
+                                <h3>{{ user.total_points }}</h3>
+                                <p class="mb-0">Jami ballar</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-success text-white">
+                            <div class="card-body">
+                                <h3>{{ total_words }}</h3>
+                                <p class="mb-0">Jami so'zlar</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-warning text-white">
+                            <div class="card-body">
+                                <h3>{{ user.current_streak }}</h3>
+                                <p class="mb-0">Hozirgi streak</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tezkor havolalar -->
+                <div class="row mt-4">
+                    {% if should_test %}
+                    <div class="col-md-12 mb-3">
+                        <a href="{% url 'test_check' %}" class="btn btn-warning btn-lg w-100">
+                            📝 Testni boshlash (Majburiy!)
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'add_words' %}" class="btn btn-success btn-lg w-100">
+                            📝 So'z qo'shish
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'word_list' %}" class="btn btn-info btn-lg w-100">
+                            📚 Mening so'zlarim
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="{% url 'statistics' %}" class="btn btn-primary btn-lg w-100">
+                             📊 Statistika
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'leaderboard' %}" class="btn btn-warning btn-lg w-100">
+                            🏆 Reyting
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

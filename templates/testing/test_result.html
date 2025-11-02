@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Test natijalari{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-body p-5">
+                <!-- Header -->
+                <div class="text-center mb-4">
+                    <h2>📊 Test Natijalari</h2>
+                    <p class="text-muted">{{ test_session.date|date:"d.m.Y H:i" }}</p>
+                </div>
+
+                <!-- Overall Score -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card 
+                            {% if test_session.score_percentage >= 90 %}bg-success
+                            {% elif test_session.score_percentage >= 70 %}bg-warning
+                            {% else %}bg-danger{% endif %} 
+                            text-white">
+                            <div class="card-body text-center">
+                                <h1>{{ test_session.score_percentage|floatformat:1 }}%</h1>
+                                <p class="mb-0">Umumiy ball</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body text-center">
+                                <h1>{{ test_session.correct_answers }}/{{ test_session.total_questions }}</h1>
+                                <p class="mb-0">To'g'ri javoblar</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-info text-white">
+                            <div class="card-body text-center">
+                                <h1>+{{ test_session.points_earned }}</h1>
+                                <p class="mb-0">Olingan ballar</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance message -->
+                <div class="alert 
+                    {% if test_session.score_percentage >= 90 %}alert-success
+                    {% elif test_session.score_percentage >= 70 %}alert-warning
+                    {% else %}alert-danger{% endif %} 
+                    text-center">
+                    {% if test_session.score_percentage == 100 %}
+                        <h4>🎉 Ajoyib! Hammasi to'g'ri!</h4>
+                        <p class="mb-0">Siz barcha savolga to'g'ri javob berdingiz!</p>
+                    {% elif test_session.score_percentage >= 90 %}
+                        <h4>👏 Zo'r natija!</h4>
+                        <p class="mb-0">Siz juda yaxshi bilasiz!</p>
+                    {% elif test_session.score_percentage >= 70 %}
+                        <h4>👍 Yaxshi!</h4>
+                        <p class="mb-0">Yaxshi natija, davom eting!</p>
+                    {% elif test_session.score_percentage >= 50 %}
+                        <h4>📚 O'rtacha</h4>
+                        <p class="mb-0">Ko'proq mashq qilishingiz kerak.</p>
+                    {% else %}
+                        <h4>💪 Harakat qiling!</h4>
+                        <p class="mb-0">So'zlarni yaxshiroq o'rganing.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Detailed Results -->
+                <h4 class="mt-4 mb-3">Batafsil natijalar:</h4>
+                
+                {% for question in questions %}
+                <div class="card mb-3 {% if question.is_correct %}border-success{% else %}border-danger{% endif %}">
+                    <div class="card-header 
+                        {% if question.is_correct %}bg-success bg-opacity-10
+                        {% else %}bg-danger bg-opacity-10{% endif %}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>
+                                Savol {{ forloop.counter }}: 
+                                <span class="text-primary">"{{ question.question_text }}"</span>
+                            </strong>
+                            <span class="badge 
+                                {% if question.is_correct %}bg-success
+                                {% else %}bg-danger{% endif %}">
+                                {% if question.is_correct %}✅ To'g'ri{% else %}❌ Noto'g'ri{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Sizning javobingiz:</strong>
+                                <p class="mb-0 {% if not question.is_correct %}text-danger{% endif %}">
+                                    {% if question.user_answer %}
+                                        "{{ question.user_answer }}"
+                                    {% else %}
+                                        <em class="text-muted">(Javob berilmagan)</em>
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>To'g'ri javob:</strong>
+                                <p class="mb-0 text-success">
+                                    "{{ question.correct_answer }}"
+                                </p>
+                            </div>
+                        </div>
+                        
+                        {% if not question.is_correct %}
+                        <div class="mt-2">
+                            <small class="text-muted">
+                                💡 So'z: <strong>{{ question.vocabulary.english_word }}</strong> - 
+                                <strong>{{ question.vocabulary.uzbek_translation }}</strong>
+                                (Mastery: {{ question.vocabulary.mastery_level }}%)
+                            </small>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+
+                <!-- Actions -->
+                <div class="row mt-4">
+                    <div class="col-md-6 mb-2">
+                        <a href="{% url 'add_words' %}" class="btn btn-success btn-lg w-100">
+                            ➕ So'z qo'shish
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg w-100">
+                            🏠 Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
